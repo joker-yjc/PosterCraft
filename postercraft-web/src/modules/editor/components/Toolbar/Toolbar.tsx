@@ -23,9 +23,10 @@ interface Props {
   onPublish?: () => void;
   onSaveAsTemplate?: () => void;
   onExportImage?: () => void;
+  isPublished?: boolean; // 作品是否已发布
 }
 
-export const Toolbar = ({ onPreview, onPublish, onSaveAsTemplate, onExportImage }: Props) => {
+export const Toolbar = ({ onPreview, onPublish, onSaveAsTemplate, onExportImage, isPublished = false }: Props) => {
   const {
     canvasSize,
     canvasPreset,
@@ -206,12 +207,25 @@ export const Toolbar = ({ onPreview, onPublish, onSaveAsTemplate, onExportImage 
               导出
             </Button>
           </Tooltip>
-          <Button icon={<AppstoreAddOutlined />} onClick={onSaveAsTemplate}>
-            保存为模板
-          </Button>
-          <Button type="primary" icon={<SaveOutlined />} onClick={onPublish}>
-            保存作品
-          </Button>
+          <Tooltip title={isPublished ? '已发布的作品不允许修改，请先下线或复制后编辑' : '保存为模板'}>
+            <Button
+              icon={<AppstoreAddOutlined />}
+              onClick={onSaveAsTemplate}
+              disabled={isPublished}
+            >
+              保存为模板
+            </Button>
+          </Tooltip>
+          <Tooltip title={isPublished ? '已发布的作品不允许修改，请先下线或复制后编辑' : '保存作品'}>
+            <Button
+              type="primary"
+              icon={<SaveOutlined />}
+              onClick={onPublish}
+              disabled={isPublished}
+            >
+              保存作品
+            </Button>
+          </Tooltip>
         </Space>
       </div>
     </header>

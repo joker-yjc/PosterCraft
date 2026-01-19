@@ -40,6 +40,7 @@ const Editor = () => {
   const canvasRef = useRef<EditorCanvasRef>(null);
   const [artworkTitle, setArtworkTitle] = useState<string>('');
   const [templateData, setTemplateData] = useState<Template | null>(null);
+  const [isPublished, setIsPublished] = useState<boolean>(false); // 记录作品是否已发布
 
   // 当前编辑模式：模板(template) 或 作品(artwork)，默认模板模式
   const mode = (searchParams.get('type') as 'template' | 'artwork' | null) ?? 'template';
@@ -82,7 +83,17 @@ const Editor = () => {
 
           loadCanvasData(data as CanvasData);
           setArtworkTitle(artwork.title); // 保存作品标题用于回显
-          message.success('作品加载成功');
+          setIsPublished(artwork.isPublished || false); // 记录发布状态
+
+          // 如果作品已发布，显示警告
+          if (artwork.isPublished) {
+            message.warning({
+              content: '此作品已发布，为保证用户访问的一致性，无法编辑。如需修改，请先下线或复制后编辑。',
+              duration: 5,
+            });
+          } else {
+            message.success('作品加载成功');
+          }
         }
       } catch (error) {
         console.error('加载作品失败:', error);
@@ -116,6 +127,13 @@ const Editor = () => {
   const { run: saveArtwork } = useRequest(
     async () => {
       if (!id) return;
+
+      // 检查是否已发布
+      if (isPublished) {
+        message.error('已发布的作品不允许修改，请先下线或复制后编辑');
+        return;
+      }
+
       try {
         const data = getCanvasData();
         await updateArtwork(id, { canvasData: data });
@@ -143,6 +161,12 @@ const Editor = () => {
 
   const handleSaveArtwork = useCallback(
     async (config: { title: string }) => {
+      // 检查是否已发布
+      if (mode === 'artwork' && id && isPublished) {
+        message.error('已发布的作品不允许修改，请先下线或复制后编辑');
+        return Promise.reject(new Error('已发布的作品不允许修改'));
+      }
+
       const canvasData = getCanvasData();
       const artworkId = mode === 'artwork' && id ? id : undefined;
       const result = await saveArtworkFromEditor(canvasData, config, artworkId);
@@ -154,7 +178,7 @@ const Editor = () => {
 
       return result;
     },
-    [getCanvasData, id, mode, navigate]
+    [getCanvasData, id, mode, isPublished, navigate]
   );
 
   const handleExportImage = useCallback(
@@ -179,6 +203,7 @@ const Editor = () => {
     } else {
       // 新建时重置画布，确保是空白状态
       resetCanvas();
+      setIsPublished(false);
     }
 
     // 组件卸载时重置画布，防止状态残留
@@ -274,6 +299,7 @@ const Editor = () => {
         onPublish={() => setPublishModalOpen(true)}
         onSaveAsTemplate={() => setTemplateModalOpen(true)}
         onExportImage={() => setExportModalOpen(true)}
+        isPublished={mode === 'artwork' && isPublished}
       />
       <main className={styles.main}>
         <ElementPanel />

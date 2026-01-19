@@ -1,4 +1,4 @@
-import { Card, Button, Row, Col, Typography, Tag, Space, Popconfirm, message, Pagination } from 'antd';
+import { Card, Button, Row, Col, Typography, Tag, Space, Popconfirm, message, Pagination, Modal } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, FormOutlined, CopyOutlined, RocketOutlined, StopOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import type { ArtworkDto } from '@/shared/types';
@@ -25,9 +25,35 @@ const MyArtworks = () => {
     defaultPageSize: 12,
   });
 
-  const handleEdit = (id: string) => {
+  const handleEdit = (artwork: ArtworkDto) => {
+    // 如果作品已发布，提示用户先下线或复制后编辑
+    if (artwork.isPublished) {
+      Modal.confirm({
+        title: '作品已发布',
+        content: '此作品已上线，为保证用户访问的一致性，无法直接编辑。你可以：',
+        okText: '复制后编辑',
+        cancelText: '取消',
+        onOk: async () => {
+          await handleDuplicate(artwork.id);
+        },
+        footer: (_, { OkBtn, CancelBtn }) => (
+          <>
+            <Button onClick={() => {
+              Modal.destroyAll();
+              handleUnpublish(artwork.id);
+            }}>
+              先下线后编辑
+            </Button>
+            <CancelBtn />
+            <OkBtn />
+          </>
+        ),
+      });
+      return;
+    }
+
     // 从我的作品进入编辑器时，携带类型标记为 artwork，避免被当成模板 ID 使用
-    navigate(`/editor/${id}?type=artwork`);
+    navigate(`/editor/${artwork.id}?type=artwork`);
   };
 
   const handleDelete = async (id: string) => {
@@ -135,7 +161,7 @@ const MyArtworks = () => {
                       position: 'relative',
                       background: '#f0f2f5',
                     }}
-                    onClick={() => handleEdit(artwork.id)}
+                    onClick={() => handleEdit(artwork)}
                   >
                     {artwork.thumbnail ? (
                       <img
@@ -162,7 +188,11 @@ const MyArtworks = () => {
                   </div>
                 }
                 actions={[
-                  <EditOutlined key="edit" onClick={() => handleEdit(artwork.id)} />,
+                  <EditOutlined
+                    key="edit"
+                    onClick={() => handleEdit(artwork)}
+                    title={artwork.isPublished ? '已发布的作品不能直接编辑' : '编辑作品'}
+                  />,
                   <Popconfirm
                     key="duplicate"
                     title="复制作品"
