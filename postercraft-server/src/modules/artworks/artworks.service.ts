@@ -95,6 +95,11 @@ export class ArtworksService {
       throw new ForbiddenException('无权修改该作品');
     }
 
+    // 检查作品是否已发布，已发布的作品不允许修改
+    if (artwork.isPublished) {
+      throw new ForbiddenException('已发布的作品不允许修改，请先下线或复制后编辑');
+    }
+
     return this.prisma.artwork.update({
       where: { id },
       data: {
@@ -114,6 +119,11 @@ export class ArtworksService {
 
     if (artwork.userId !== userId) {
       throw new ForbiddenException('无权删除该作品');
+    }
+
+    // 检查作品是否已发布，已发布的作品需要先下线才能删除
+    if (artwork.isPublished) {
+      throw new ForbiddenException('已发布的作品不允许删除，请先下线');
     }
 
     await this.prisma.artwork.delete({
