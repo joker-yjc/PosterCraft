@@ -1,0 +1,127 @@
+// PosterCraft Database Schema
+// https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 用户表
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  nickname     String?
+  avatar       String?
+  storageUsed  BigInt   @default(0) @map("storage_used")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  artworks  Artwork[]
+  templates Template[]
+  assets    Asset[]
+  webhooks  Webhook[]
+
+  @@map("users")
+}
+
+// 作品表
+model Artwork {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  templateId  String?  @map("template_id") // 来源模板 ID（可选）
+  title       String   @default("未命名作品")
+  canvasData  Json     @map("canvas_data")
+  thumbnail   String?
+  isPublished Boolean  @default(false) @map("is_published")
+  publishUrl  String?  @unique @map("publish_url")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template        Template?        @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  formSubmissions FormSubmission[]
+  webhooks        Webhook[]
+
+  @@index([userId])
+  @@index([templateId])
+  @@map("artworks")
+}
+
+// 模板表
+model Template {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  title       String
+  description String?
+  category    String
+  tags        String[]
+  canvasData  Json     @map("canvas_data")
+  thumbnail   String?
+  isPublic    Boolean  @default(false) @map("is_public")
+  useCount    Int      @default(0) @map("use_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artworks Artwork[] // 基于此模板的作品
+
+  @@index([userId])
+  @@index([category])
+  @@index([isPublic])
+  @@map("templates")
+}
+
+// 素材表
+model Asset {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  fileName  String   @map("file_name")
+  fileUrl   String   @map("file_url")
+  fileSize  BigInt   @map("file_size")
+  fileType  String   @map("file_type")
+  folder    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([folder])
+  @@map("assets")
+}
+
+// 表单提交记录表
+model FormSubmission {
+  id        String   @id @default(cuid())
+  artworkId String   @map("artwork_id")
+  formData  Json     @map("form_data")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  artwork Artwork @relation(fields: [artworkId], references: [id], onDelete: Cascade)
+
+  @@index([artworkId])
+  @@map("form_submissions")
+}
+
+// Webhook 配置表
+model Webhook {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  artworkId String   @map("artwork_id")
+  url       String
+  secret    String?
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artwork Artwork @relation(fields: [artworkId], references: [id], onDelete: Cascade)
+
+  @@index([artworkId])
+  @@map("webhooks")
+}

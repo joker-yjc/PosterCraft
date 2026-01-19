@@ -1,0 +1,41 @@
+.container {
+  width: 100%;
+}
+
+.typeSelector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  .label {
+    font-size: 13px;
+    color: #666;
+  }
+}
+
+.manualOptions {
+  .optionsList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .optionItem {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+}
+
+.apiConfig {
+  :global {
+    .ant-form-item-label > label {
+      font-size: 13px;
+      height: 20px;
+    }
+  }
+}

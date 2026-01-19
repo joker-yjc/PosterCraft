@@ -1,0 +1,55 @@
+.canvasWrapper {
+  position: relative; // 为标尺定位提供参考
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f0f2f5;
+  overflow: auto;
+  padding: 40px;
+  min-height: 0;
+
+  // 自定义滚动条
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #e8e8e8;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+
+    &:hover {
+      background: #a8a8a8;
+    }
+  }
+}
+
+.canvasWithRuler {
+  display: inline-block;
+  position: relative;
+}
+
+.horizontalRulerWrapper {
+  height: 20px;
+  margin-left: 20px; // 为垂直标尺留出空间
+}
+
+.contentRow {
+  display: flex;
+}
+
+.verticalRulerWrapper {
+  width: 20px;
+}
+
+.canvasContainer {
+  position: relative;
+  background: white;
+  flex-shrink: 0;
+}

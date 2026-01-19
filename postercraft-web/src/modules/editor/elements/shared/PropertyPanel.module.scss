@@ -1,0 +1,37 @@
+.section {
+  margin-bottom: 16px;
+}
+
+.sectionTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.propItem {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.propLabel {
+  font-size: 12px;
+  color: #666;
+  min-width: 48px;
+  flex-shrink: 0;
+}
+
+.propRow {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+
+  .propItem {
+    flex: 1;
+    margin-bottom: 0;
+  }
+}
